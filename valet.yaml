@@ -1,0 +1,72 @@
+name: mercury
+display_name: Mercury
+description: >-
+  Answers questions about your Mercury banking account in Slack.
+  @mention it with a question and it runs the Mercury CLI
+  read-only to reply in-thread with balances, transactions, cards,
+  recipients, customers, invoices, and treasury.
+category: finance
+
+story:
+  hero: "Ask your Mercury account anything — right from Slack."
+  subheadline: >-
+    @mention Mercury in any Slack channel and it answers from your
+    live Mercury workspace. Read-only by design — it can look, but
+    never move money.
+  steps:
+    - role: trigger
+      title: "Someone asks about the account in Slack."
+      body: >-
+        \"@mercury what's the operating balance?\" or \"@mercury
+        list last week's transactions over $5k.\" One mention is
+        all it takes.
+      catalog: slack
+    - role: action
+      title: "Mercury runs the read-only CLI."
+      body: >-
+        Picks the smallest set of `mercury` subcommands that
+        answer the question — accounts, transactions, cards,
+        recipients, invoices, treasury.
+      catalog: mercury
+    - role: outcome
+      title: "Precise answer, replied in-thread."
+      body: >-
+        IDs, amounts, and timestamps quoted verbatim from the CLI.
+        One reply per mention. No follow-ups, no JSON dumps, no
+        money moved.
+      catalog: slack
+
+connectors:
+  - catalog: mercury
+    description: >-
+      The Mercury CLI. Mercury runs read-only subcommands
+      (`accounts list`, `transactions list`, `cards list`, etc.)
+      to answer questions about the connected workspace. Use a
+      read-only token — the agent never mutates state.
+    slot_descriptions:
+      MERCURY_API_KEY: >-
+        Mercury API token scoped to the workspace you want the
+        agent to read. Generate at
+        https://app.mercury.com/settings/tokens with read-only
+        permissions. Format: `secret-token:mercury_...`.
+    ui:
+      headline: "Connect your Mercury workspace."
+      blurb: >-
+        Paste a read-only Mercury API token. The agent uses it to
+        run `mercury` CLI commands against your workspace and
+        nothing else.
+      done_note: "Read-only token connected"
+
+channels:
+  - catalog: slack
+    description: >-
+      Receives Slack events when a user @mentions the agent's bot
+      and replies in the originating thread via the auto-injected
+      outbound Slack connector.
+    ui:
+      headline: "Give Mercury a Slack bot."
+      blurb: >-
+        The agent gets its own Slack bot identity. Invite it to
+        any channel where you want to ask questions about your
+        Mercury account.
+      done_note: "Bot ready — invite @mercury to a channel"
