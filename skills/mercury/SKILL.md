@@ -1,3 +1,38 @@
+The Mercury CLI requires you to get UUIDs to use the service - make sure to list and capture the UUIDs from accounts, credit, and treasury to get all 'accounts'.
+
+─── Running commands non-interactively ──────────────────────────────────────────────────────────────
+
+Always invoke the CLI with this shape:
+
+  PAGER=cat mercury <root-flags> <resource> <subcommand> <subcommand-flags>
+
+Three rules that bite if you get them wrong:
+
+1. Disable the pager. When stdout is a TTY, mercury pipes output through
+   `$PAGER` (default `less`) and hangs waiting for keypresses. There is no
+   `--no-pager` flag. Prefix every invocation with `PAGER=cat` (or pipe to
+   `| cat`).
+
+2. Root flags go BEFORE the resource, subcommand flags go AFTER.
+   `--format`, `--format-error`, `--transform`, `--transform-error`,
+   `--raw-output` / `-r`, `--debug`, `--yes` / `-y`, `--base-url`,
+   `--api-key`, `--environment` are root flags on `mercury` itself —
+   placing them after the subcommand makes them unknown flags.
+
+3. `--limit` is API page size, NOT a result cap. List commands
+   (e.g. `transactions list`) use auto-pagination and will keep fetching
+   pages regardless of `--limit`. Use `--max-items N` to cap total
+   results. Use `--format raw` to skip auto-pagination and get exactly
+   one API page envelope.
+
+Canonical example — last 10 transactions, newest first, as JSON:
+
+  PAGER=cat mercury --format json transactions list --max-items 10 --order desc
+
+For line-delimited JSON (one record per line, friendlier for piping):
+
+  PAGER=cat mercury --format jsonl transactions list --max-items 10 --order desc
+
 ─── Usage ───────────────────────────────────────────────────────────────────────────────────────────
 ╭─────────────────────────────────────────────────────────────────────────────────────────────────╮
 │   mercury <resource> <subcommand> [OPTIONS]                                                     │
